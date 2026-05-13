@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Hub — Actually Helpful Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg:       #0b0616;
+      --card:     #130b24;
+      --cyan:     #00d2ff;
+      --glow-sm:  rgba(0, 210, 255, 0.25);
+      --glow-lg:  rgba(0, 210, 255, 0.10);
+      --border:   rgba(0, 210, 255, 0.12);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      background-color: var(--bg);
+      color: #fff;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Subtle grid overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(0,210,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,210,255,.025) 1px, transparent 1px);
+      background-size: 56px 56px;
+    }
+
+    /* ── Hero radial glow ── */
+    .hero-glow {
+      background: radial-gradient(ellipse 80% 50% at 50% 0%,
+        rgba(0,210,255,.18) 0%, transparent 70%);
+    }
+
+    /* ── Gradient text ── */
+    .gradient-text {
+      background: linear-gradient(135deg, #fff 30%, var(--cyan) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ── Nav logo dot ── */
+    .logo-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--cyan);
+      box-shadow: 0 0 18px rgba(0,210,255,.6);
+      flex-shrink: 0;
+    }
+
+    /* ── Pulsing status dot ── */
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 6px var(--cyan);
+      animation: pulse 2.2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: .35; }
+    }
+
+    /* ── Category heading rule ── */
+    .cat-label {
+      border-left: 3px solid var(--cyan);
+      padding-left: 14px;
+    }
+    .cat-rule {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(0,210,255,.3), transparent);
+    }
+
+    /* ── TILE ── */
+    .tile {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: transform .28s ease, border-color .28s ease, box-shadow .28s ease;
+      overflow: hidden;
+    }
+
+    /* subtle inner shimmer */
+    .tile::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(135deg,
+        rgba(255,255,255,.025) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .tile:hover {
+      transform: translateY(-5px);
+      border-color: var(--cyan);
+      box-shadow:
+        0 0 0 1px rgba(0,210,255,.25),
+        0 0 24px var(--glow-sm),
+        0 0 60px var(--glow-lg),
+        0 8px 32px rgba(0,0,0,.5);
+    }
+
+    .tile:hover .tile-icon {
+      filter: drop-shadow(0 0 10px var(--cyan));
+      transform: scale(1.1);
+    }
+
+    .tile-icon {
+      font-size: 1.75rem;
+      line-height: 1;
+      display: inline-block;
+      margin-bottom: 1rem;
+      transition: filter .28s ease, transform .28s ease;
+    }
+
+    /* ── "Soon" badge ── */
+    .badge-soon {
+      background: rgba(0,210,255,.1);
+      border: 1px solid rgba(0,210,255,.25);
+      color: var(--cyan);
+      font-size: .65rem;
+      font-weight: 600;
+      letter-spacing: .04em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ── CTA button ── */
+    .btn-primary {
+      background: var(--cyan);
+      color: #0b0616;
+      font-weight: 700;
+      box-shadow: 0 0 22px rgba(0,210,255,.45);
+      transition: opacity .2s, box-shadow .2s, transform .15s;
+    }
+    .btn-primary:hover {
+      opacity: .92;
+      box-shadow: 0 0 36px rgba(0,210,255,.6);
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      border: 1px solid rgba(255,255,255,.18);
+      color: rgba(255,255,255,.65);
+      transition: border-color .2s, color .2s;
+    }
+    .btn-ghost:hover {
+      border-color: rgba(255,255,255,.55);
+      color: #fff;
+    }
+
+    /* ── Footer CTA card ── */
+    .cta-card {
+      background: var(--card);
+      border: 1px solid rgba(0,210,255,.2);
+      border-radius: 18px;
+      padding: 2rem 2.5rem;
+    }
+
+    /* ── Utilities ── */
+    .relative-z { position: relative; z-index: 1; }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════
+     NAV + HERO
+════════════════════════════════════════════ -->
+<div class="hero-glow relative-z">
+
+  <!-- Nav -->
+  <header class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-7 pb-4">
+    <nav class="flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="logo-dot"></div>
+        <span class="font-bold text-lg gradient-text tracking-tight">AI Hub</span>
+        <span class="text-xs text-white/30 hidden sm:inline">by Actually Helpful Studio</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="pulse-dot"></div>
+        <span class="text-xs text-white/40">Beta Preview</span>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Hero -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 text-center">
+    <p class="text-xs font-semibold tracking-widest mb-5"
+       style="color: var(--cyan); letter-spacing: .18em">
+      ACTUALLY HELPFUL STUDIO
+    </p>
+    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-6">
+      AI Tools Built for<br>
+      <span class="gradient-text">Polish Business in the&nbsp;UK</span>
+    </h1>
+    <p class="text-base sm:text-lg text-white/50 max-w-xl mx-auto mb-10 leading-relaxed">
+      Praktyczne narzędzia AI do finansów, zgodności z prawem, marketingu i operacji —
+      stworzone dla małych firm działających na rynku&nbsp;brytyjskim.
+    </p>
+    <div class="flex items-center justify-center gap-3 flex-wrap">
+      <button class="btn-primary px-7 py-3 rounded-xl text-sm font-bold">
+        Dołącz do Waitlisty
+      </button>
+      <button class="btn-ghost px-7 py-3 rounded-xl text-sm">
+        Dowiedz się więcej
+      </button>
+    </div>
+  </section>
+
+</div><!-- /hero-glow -->
+
+
+<!-- ════════════════════════════════════════════
+     TILE GRID
+════════════════════════════════════════════ -->
+<main class="relative-z max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
+
+
+  <!-- ── Category 1: Finanse & Urzędy ── -->
+  <section class="mb-16">
+    <div class="flex items-center gap-5 mb-8">
+      <div class="cat-label">
+        <h2 class="text-base font-bold text-white">Finanse &amp; Urzędy</h2>
+        <p class="text-xs text-white/35 mt-0.5">Tax, HMRC &amp; compliance</p>
+      </div>
+      <div class="cat-rule"></div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
+      <!-- 1. Smart MTD Asystent -->
+      <div class="tile">
+        <span class="tile-icon">🧾</span>
+        <div class="flex items-start justify-between gap-2 mb-2">
+          <h3 class="text-sm font-semibold text-white leading-snug">Smart MTD Asystent</h3>
+          <span class="badge-soon">Soon</span>
+        </div>
+        <p class="text-xs text-white/38 leading-relaxed">
+          Making Tax Digital krok po kroku. VAT, Income Tax i MTD for ITSA — po polsku.
+        </p>
+      </div>
+
+      <!-- 2. VAT Calculator Pro -->
+      <div class="tile">
+        <span class="tile-icon">📊</span>
+        <div class="flex items-start justify-between gap-2 mb-2">
+          <h3 class="text-sm font-semibold text-white leading-snug">VAT Calculator Pro</h3>
+          <span class="badge-soon">Soon</span>
+        </div>
+        <p class="text-xs text-white/38 leading-relaxed">
+          Oblicz VAT, sprawdź próg rejestracji i wygeneruj podsumowanie dla księgowego.
+        </p>
+      </div>
+
+      <!-- 3. Tax Deadline Calendar -->
+      <div class="tile">
+        <span class="tile-icon">📅</span>
+        <div class="flex items-start justify-between gap-2 mb-2">
+          <h3 class="text-sm font-semibold text-white leading-snug">Tax Deadline Calendar</h3>
+          <span class="badge-soon">Soon</span>
+        </div>
+        <p class="text-xs text-white/38 leading-relaxed">
+          Wszystkie terminy HMRC w jednym miejscu. Nigdy nie spóźnij się na Self Assessment.
+        </p>
+      </div>
+
+      <!-- 4. HMRC Navigator -->
+      <div class="tile">
+        <span class="tile-icon">🏛️</span>
+        <div class="flex items-start justify-between gap-2 mb-2">
+          <h3 class="text-sm font-semibold text-white leading-snug">HMRC Navigator</h3>
+          <span class="badge-soon">Soon</span>
+        </div>
+        <p class="text-xs text-white/38 leading-relaxed">
+          AI prowadzi Cię przez formularze i pisma do urzędu. Jasno i po polsku.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ── Category 2: Widoczność & Marketing ── -->
+  <section class="mb-16">
+    <div class="flex items-center gap-5 mb-8">
+      <div class="cat-label">
+        <h2 class="text-base font-bold text-white">Widoczność &amp; Marketing</h2>
+        <p class="text-xs text-white/35 mt-0.5">Online presence &amp; content systems</p>
+      </div>
+      <div class="cat-rule"></div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
+      <!-- 5. AI Visibility Check -->
+      <div class="tile">
+        <span class="tile-icon">🔍</span>
+        <div class="flex items-start justify-between gap-2 mb-2">
+          <h3 class="text-sm font-semibold text-white leading-snug">AI Visibility Check</h3>
+          <span class="badge-soon">Soon</span>
+        </div>
+        <p class="text-xs text-white/38 leading-relaxed">
+          Sprawdź, jak Twoja firma wygląda w oczach AI i Google. Raport gotowy w 2 minuty.
+        </p>
+      </div>
+
+      <!-- 6. GMB Profile Audit -->
+      <div class="tile">
+        <span class="tile-icon">📍</span>
+        <div class="flex items-start justify-between gap-2 mb-2">
+          <h3 class="text-sm font-semibold text-white leading-snug">GMB Profile Audit</h3>
+          <span class="badge-soon">Soon</span>
+        </div>
+        <p class="text-xs text-white/38 leading-relaxed">
+          Audyt Google Business Profile. Znajdź luki, przez które tracisz lokalnych klientów.
+        </p>
+      </div>
+
+      <!-- 7. Content Planner AI -->
+      <div class="tile">
+        <span class="tile-icon">✍️</span>
+        <div class="flex items-start justify-between gap-2 mb-2">
+          <h3 class="text-sm font-semibold text-white leading-snug">Content Planner AI</h3>
+          <span class="badge-soon">Soon</span>
+        </div>
+        <p class="text-xs text-white/38 leading-relaxed">
+          Miesięczny plan treści dla Twojej branży — tematy, posty, CTA. Gotowe do publikacji.
+        </p>
+      </div>
+
+      <!-- 8. Local SEO Booster -->
+      <div class="tile">
+        <span class="tile-icon">📈</span>
+        <div class="flex items-start justify-between gap-2 mb-2">
+          <h3 class="text-sm font-semibold text-white leading-snug">Local SEO Booster</h3>
+          <span class="badge-soon">Soon</span>
+        </div>
+        <p class="text-xs text-white/38 leading-relaxed">
+          Treści zoptymalizowane pod lokalne wyszukiwania UK. Wyprzedź konkurencję w Google Maps.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ── Category 3: Kariera & Operacje ── -->
+  <section class="mb-16">
+    <div class="flex items-center gap-5 mb-8">
+      <div class="cat-label">
+        <h2 class="text-base font-bold text-white">Kariera &amp; Operacje</h2>
+        <p class="text-xs text-white/35 mt-0.5">HR, legal &amp; operational tools</p>
+      </div>
+      <div class="cat-rule"></div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
+      <!-- 9. RAMS Generator -->
+      <div class="tile">
+        <span class="tile-icon">⚠️</span>
+        <div class="flex items-start justify-between gap-2 mb-2">
+          <h3 class="text-sm font-semibold text-white leading-snug">RAMS Generator</h3>
+          <span class="badge-soon">Soon</span>
+        </div>
+        <p class="text-xs text-white/38 leading-relaxed">
+          Risk Assessment &amp; Method Statement zgodnie ze standardami UK HSE. Gotowy do druku.
+        </p>
+      </div>
+
+      <!-- 10. Legal Shield -->
+      <div class="tile">
+        <span class="tile-icon">🛡️</span>
+        <div class="flex items-start justify-between gap-2 mb-2">
+          <h3 class="text-sm font-semibold text-white leading-snug">Legal Shield</h3>
+          <span class="badge-soon">Soon</span>
+        </div>
+        <p class="text-xs text-white/38 leading-relaxed">
+          Letter Before Action, wezwania do zapłaty i pisma prawne dla małych firm w UK.
+        </p>
+      </div>
+
+      <!-- 11. Contract Builder -->
+      <div class="tile">
+        <span class="tile-icon">📝</span>
+        <div class="flex items-start justify-between gap-2 mb-2">
+          <h3 class="text-sm font-semibold text-white leading-snug">Contract Builder</h3>
+          <span class="badge-soon">Soon</span>
+        </div>
+        <p class="text-xs text-white/38 leading-relaxed">
+          Profesjonalne umowy B2B i B2C pod prawo angielskie. W kilka minut, bez prawnika.
+        </p>
+      </div>
+
+      <!-- 12. HR Handbook AI -->
+      <div class="tile">
+        <span class="tile-icon">👥</span>
+        <div class="flex items-start justify-between gap-2 mb-2">
+          <h3 class="text-sm font-semibold text-white leading-snug">HR Handbook AI</h3>
+          <span class="badge-soon">Soon</span>
+        </div>
+        <p class="text-xs text-white/38 leading-relaxed">
+          Polityki pracownicze, Employee Handbook i dokumentacja HR zgodna z UK Employment Law.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ── Footer CTA card ── -->
+  <div class="flex justify-center">
+    <div class="cta-card max-w-lg w-full text-center">
+      <p class="text-xs text-white/40 mb-1 uppercase tracking-widest">Wczesny dostęp</p>
+      <p class="text-white font-semibold text-base mb-1">
+        Platforma jest w budowie.
+      </p>
+      <p class="text-white/45 text-sm mb-6 leading-relaxed">
+        Dołącz do listy oczekujących i dostań dostęp jako pierwszy — razem z materiałem
+        wprowadzającym po polsku.
+      </p>
+      <button class="btn-primary w-full py-3 rounded-xl text-sm font-bold">
+        Zapisz się na wczesny dostęp →
+      </button>
+    </div>
+  </div>
+
+</main>
+
+
+<!-- ════════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════════ -->
+<footer class="relative-z border-t py-8" style="border-color: rgba(255,255,255,.05)">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8
+              flex flex-col sm:flex-row items-center justify-between gap-3">
+    <p class="text-white/25 text-xs">© 2026 Actually Helpful Studio. All rights reserved.</p>
+    <p class="text-white/25 text-xs">Built for Polish business owners in the UK.</p>
+  </div>
+</footer>
+
+</body>
+</html>
